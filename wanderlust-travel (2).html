@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Wanderlust — World Travel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --paper:#F2EDE4;--paper2:#EDE7DC;--paper3:#E5DDD1;
+  --ink:#1A1410;--ink2:#2A221A;
+  --terra:#C4522A;--terra2:#D96B3F;
+  --moss:#3D5A3E;--ochre:#C49A2A;
+  --text:#5C4A38;--text2:#7A6550;
+  --border:#C8BCA8;--border2:#D8CDB8;--white:#FFFDF8;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;font-weight:300;overflow-x:hidden;
+  background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23C8BCA8' fill-opacity='0.12'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--paper2);}
+::-webkit-scrollbar-thumb{background:var(--terra);}
+.cur,.cur-ring{position:fixed;pointer-events:none;z-index:10000;transform:translate(-50%,-50%);}
+.cur{width:8px;height:8px;background:var(--terra);border-radius:50%;}
+.cur-ring{width:30px;height:30px;border:1.5px solid var(--terra);border-radius:50%;transition:width .3s,height .3s;}
+.cur-ring.g{width:52px;height:52px;}
+@media(max-width:768px){.cur,.cur-ring{display:none;}}
+#loader{position:fixed;inset:0;background:var(--ink);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 1s,visibility 1s;}
+#loader.out{opacity:0;visibility:hidden;}
+.ld-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,10vw,8rem);letter-spacing:.4em;color:var(--paper);overflow:hidden;display:flex;justify-content:center;}
+.ld-logo span{display:inline-block;opacity:0;transform:translateY(100%);animation:charUp .6s cubic-bezier(.23,1,.32,1) forwards;}
+@keyframes charUp{to{opacity:1;transform:translateY(0);}}
+.ld-line{width:0;height:2px;margin:1.5rem auto;background:var(--terra);animation:ldLine 1.5s .6s ease forwards;}
+@keyframes ldLine{to{width:min(280px,60vw);}}
+.ld-sub{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.4em;text-transform:uppercase;color:var(--terra);opacity:0;animation:fadeUp .5s 1.2s ease forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.8rem 5%;display:flex;align-items:center;justify-content:space-between;transition:all .4s;}
+nav.solid{background:rgba(242,237,228,.96);backdrop-filter:blur(12px);padding:1.1rem 5%;border-bottom:1px solid var(--border2);box-shadow:0 2px 20px rgba(26,20,16,.06);}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:.35em;color:var(--ink);text-decoration:none;}
+.logo em{color:var(--terra);font-style:normal;}
+.nav-links{display:flex;list-style:none;gap:2.5rem;}
+.nav-links a{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text);text-decoration:none;position:relative;transition:color .3s;}
+.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--terra);transition:width .4s;}
+.nav-links a:hover{color:var(--terra);}
+.nav-links a:hover::after{width:100%;}
+.nav-btn{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:none;padding:.65rem 1.6rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.nav-btn::before{content:'';position:absolute;inset:0;background:var(--terra);transform:translateX(-101%);transition:transform .35s cubic-bezier(.23,1,.32,1);z-index:0;}
+.nav-btn span{position:relative;z-index:1;}
+.nav-btn:hover::before{transform:translateX(0);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+.hamburger span{display:block;width:24px;height:1.5px;background:var(--ink);transition:all .3s;}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4px,5px);}
+.hamburger.open span:nth-child(2){opacity:0;}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-5px);}
+.mob-menu{position:fixed;inset:0;background:var(--ink);z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;transform:translateY(-100%);transition:transform .6s cubic-bezier(.23,1,.32,1);}
+.mob-menu.open{transform:translateY(0);}
+.mob-menu a{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,8vw,4rem);letter-spacing:.25em;color:var(--paper);text-decoration:none;opacity:0;transform:translateY(20px);transition:color .3s;}
+.mob-menu.open a{animation:slideIn .5s cubic-bezier(.23,1,.32,1) forwards;}
+.mob-menu.open a:nth-child(1){animation-delay:.08s;}
+.mob-menu.open a:nth-child(2){animation-delay:.14s;}
+.mob-menu.open a:nth-child(3){animation-delay:.2s;}
+.mob-menu.open a:nth-child(4){animation-delay:.26s;}
+.mob-menu.open a:nth-child(5){animation-delay:.32s;}
+.mob-menu a:hover{color:var(--terra);}
+@keyframes slideIn{to{opacity:1;transform:translateY(0);}}
+@media(max-width:768px){.nav-links,.nav-btn{display:none;}.hamburger{display:flex;}}
+
+/* HERO — SPLIT */
+.hero{min-height:100vh;position:relative;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;}
+@media(max-width:768px){.hero{grid-template-columns:1fr;}}
+.hero-left{background:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:8rem 5% 5rem;position:relative;overflow:hidden;}
+.hero-topo{position:absolute;inset:0;opacity:.06;background-image:repeating-radial-gradient(ellipse 120% 60% at 20% 70%,transparent 0,transparent 10px,rgba(242,237,228,.5) 10px,rgba(242,237,228,.5) 11px),repeating-radial-gradient(ellipse 80% 40% at 70% 30%,transparent 0,transparent 15px,rgba(242,237,228,.25) 15px,rgba(242,237,228,.25) 16px);}
+.hero-num{font-family:'Bebas Neue',sans-serif;font-size:clamp(8rem,22vw,20rem);line-height:.85;color:rgba(242,237,228,.03);position:absolute;right:-2%;bottom:-3%;letter-spacing:-.02em;user-select:none;animation:numFloat 9s ease-in-out infinite;}
+@keyframes numFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+.hero-tag{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--terra);margin-bottom:2rem;display:flex;align-items:center;gap:.8rem;opacity:0;animation:fadeUp .7s .4s forwards;}
+.hero-tag::before{content:'';width:20px;height:1px;background:var(--terra);}
+.hero-h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,9vw,8.5rem);line-height:.88;letter-spacing:.02em;color:var(--paper);}
+.hero-h1 .l{overflow:hidden;display:block;}
+.hero-h1 .l span{display:block;opacity:0;transform:translateY(105%);animation:charUp .8s cubic-bezier(.23,1,.32,1) forwards;}
+.hero-h1 .l:nth-child(1) span{animation-delay:.5s;}
+.hero-h1 .l:nth-child(2) span{animation-delay:.65s;color:var(--terra);}
+.hero-h1 .l:nth-child(3) span{animation-delay:.8s;}
+.hero-sub-text{font-family:'Libre Baskerville',serif;font-style:italic;font-size:clamp(.85rem,1.5vw,.95rem);color:rgba(242,237,228,.5);line-height:1.85;max-width:380px;margin:2rem 0 3rem;opacity:0;animation:fadeUp .8s 1s forwards;}
+.hero-btns{display:flex;gap:1.2rem;flex-wrap:wrap;opacity:0;animation:fadeUp .7s 1.2s forwards;}
+.btn-solid{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;background:var(--terra);color:var(--white);border:none;padding:.85rem 2.2rem;cursor:pointer;text-decoration:none;display:inline-block;transition:all .3s;box-shadow:4px 4px 0 rgba(242,237,228,.12);}
+.btn-solid:hover{background:var(--terra2);transform:translate(-2px,-2px);box-shadow:6px 6px 0 rgba(242,237,228,.18);}
+.btn-line{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;background:transparent;color:var(--paper);border:1px solid rgba(242,237,228,.25);padding:.85rem 2.2rem;cursor:pointer;text-decoration:none;display:inline-block;transition:all .3s;}
+.btn-line:hover{border-color:var(--paper);}
+.hero-right{position:relative;overflow:hidden;}
+@media(max-width:768px){.hero-right{height:60vw;}}
+.hero-right img{width:100%;height:100%;object-fit:cover;filter:sepia(.15) contrast(1.05) brightness(.88);transition:transform 8s ease;}
+.hero-right:hover img{transform:scale(1.04);}
+.hero-right::before{content:'';position:absolute;top:0;left:0;bottom:0;width:40px;background:linear-gradient(to right,var(--ink),transparent);z-index:2;}
+.hero-coords{position:absolute;bottom:2rem;right:1.5rem;z-index:3;font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.15em;color:rgba(255,255,255,.45);text-align:right;line-height:1.9;opacity:0;animation:fadeUp .7s 1.5s forwards;}
+.hero-coords span{display:block;color:rgba(255,255,255,.22);}
+.scroll-hint{position:absolute;bottom:2rem;left:5%;z-index:4;display:flex;align-items:center;gap:1rem;opacity:0;animation:fadeUp .7s 1.8s forwards;}
+.scroll-hint span{font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(242,237,228,.35);}
+.scroll-line{width:40px;height:1px;background:var(--terra);position:relative;overflow:hidden;}
+.scroll-line::after{content:'';position:absolute;left:-100%;top:0;width:100%;height:100%;background:var(--paper);animation:scanLine 2s ease-in-out infinite;}
+@keyframes scanLine{0%{left:-100%;}100%{left:100%;}}
+
+/* TICKER */
+.ticker-wrap{background:var(--ink);padding:.75rem 0;overflow:hidden;position:relative;z-index:2;border-top:3px solid var(--terra);border-bottom:1px solid rgba(242,237,228,.08);transform:translateY(-100%);opacity:0;animation:tickerEnter .8s .5s cubic-bezier(.23,1,.32,1) forwards;}
+@keyframes tickerEnter{to{transform:translateY(0);opacity:1;}}
+.ticker{display:flex;animation:tickAnim 35s linear infinite;white-space:nowrap;}
+.ticker:hover{animation-play-state:paused;}
+@keyframes tickAnim{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+.tick-item{display:inline-flex;align-items:center;gap:.8rem;padding:0 2.5rem;flex-shrink:0;}
+.tick-item .n{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;color:var(--terra);letter-spacing:.05em;}
+.tick-item .lbl{font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(242,237,228,.4);}
+.tick-dot{width:3px;height:3px;background:var(--terra);border-radius:50%;animation:dotPulse 2s ease-in-out infinite;}
+@keyframes dotPulse{0%,100%{opacity:.5;transform:scale(1);}50%{opacity:1;transform:scale(1.6);}}
+
+/* SECTIONS */
+section{padding:7rem 5%;position:relative;z-index:1;}
+@media(max-width:768px){section{padding:5rem 5%;}}
+.eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--terra);margin-bottom:1rem;display:flex;align-items:center;gap:.6rem;}
+.eyebrow::before{content:'[';color:var(--border);}
+.eyebrow::after{content:']';color:var(--border);}
+.sec-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,6vw,6rem);line-height:.88;letter-spacing:.02em;color:var(--ink);margin-bottom:1.5rem;}
+.sec-title em{color:var(--terra);font-style:normal;}
+.sec-serif{font-family:'Instrument Serif',serif;font-style:italic;font-size:clamp(2rem,5vw,4.5rem);color:var(--ink);line-height:1.05;margin-bottom:1.5rem;}
+.sec-serif em{color:var(--terra);}
+
+/* SCROLL REVEAL */
+.sr{opacity:0;transition:opacity .8s cubic-bezier(.23,1,.32,1),transform .8s cubic-bezier(.23,1,.32,1);}
+.sr.from-bottom{transform:translateY(50px);}
+.sr.from-left{transform:translateX(-50px);}
+.sr.from-right{transform:translateX(50px);}
+.sr.from-top{transform:translateY(-30px);}
+.sr.scale-in{transform:scale(.93);}
+.sr.visible{opacity:1!important;transform:none!important;}
+.sr.d1{transition-delay:.08s;}.sr.d2{transition-delay:.16s;}.sr.d3{transition-delay:.24s;}
+.sr.d4{transition-delay:.32s;}.sr.d5{transition-delay:.4s;}.sr.d6{transition-delay:.48s;}
+.exit-down{opacity:0!important;transform:translateY(40px)!important;transition:opacity .5s ease,transform .5s ease!important;}
+@media(max-width:768px){
+  .sr.from-left{transform:translateX(-30px);}.sr.from-right{transform:translateX(30px);}
+  .sr.from-bottom{transform:translateY(35px);}.sr{transition-duration:.6s;}
+  .sr.d1,.sr.d2,.sr.d3,.sr.d4,.sr.d5,.sr.d6{transition-delay:0s;}
+}
+@keyframes popIn{0%{opacity:0;transform:scale(.85) translateY(25px);}65%{transform:scale(1.02) translateY(-2px);}100%{opacity:1;transform:scale(1) translateY(0);}}
+@keyframes flipIn{0%{opacity:0;transform:rotateX(-20deg) translateY(15px);}100%{opacity:1;transform:rotateX(0) translateY(0);}}
+.sr.anim-pop.visible{animation:popIn .7s cubic-bezier(.23,1,.32,1) both;}
+.sr.anim-flip{perspective:600px;}
+.sr.anim-flip.visible{animation:flipIn .6s cubic-bezier(.23,1,.32,1) both;}
+
+/* DESTINATIONS */
+.dest-sect{background:var(--paper);}
+.dest-head{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:3rem;margin-bottom:5rem;border-bottom:1px solid var(--border);padding-bottom:2.5rem;}
+@media(max-width:768px){.dest-head{grid-template-columns:1fr;gap:1.5rem;}}
+.dest-head-right p{font-family:'Libre Baskerville',serif;font-size:.9rem;line-height:1.9;color:var(--text);max-width:400px;}
+.dest-count{font-family:'Bebas Neue',sans-serif;font-size:5rem;color:var(--border2);line-height:1;margin-bottom:.5rem;}
+.dest-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:2px;}
+.dc{position:relative;overflow:hidden;cursor:pointer;background:var(--ink2);}
+.dc::after{content:'';position:absolute;inset:0;border:2px solid transparent;pointer-events:none;z-index:5;transition:border-color .4s,box-shadow .4s;}
+.dc:hover::after{border-color:var(--terra);box-shadow:inset 0 0 20px rgba(196,82,42,.08),0 0 25px rgba(196,82,42,.18);}
+.dc::before{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);transition:left .8s;z-index:4;pointer-events:none;}
+.dc:hover::before{left:160%;}
+.dc:nth-child(1){grid-column:1/8;height:520px;}
+.dc:nth-child(2){grid-column:8/13;height:520px;}
+.dc:nth-child(3){grid-column:1/5;height:340px;}
+.dc:nth-child(4){grid-column:5/9;height:340px;}
+.dc:nth-child(5){grid-column:9/13;height:340px;}
+.dc:nth-child(6){grid-column:1/6;height:360px;}
+.dc:nth-child(7){grid-column:6/10;height:360px;}
+.dc:nth-child(8){grid-column:10/13;height:360px;}
+.dc:nth-child(1){transition-delay:.05s;}.dc:nth-child(2){transition-delay:.12s;}.dc:nth-child(3){transition-delay:.18s;}
+.dc:nth-child(4){transition-delay:.24s;}.dc:nth-child(5){transition-delay:.3s;}.dc:nth-child(6){transition-delay:.36s;}
+.dc:nth-child(7){transition-delay:.42s;}.dc:nth-child(8){transition-delay:.48s;}
+@media(max-width:1024px){.dest-grid{grid-template-columns:1fr 1fr;}.dc:nth-child(1){grid-column:1/3;height:380px;}.dc:nth-child(n+2){grid-column:auto;height:270px;}}
+@media(max-width:600px){.dest-grid{grid-template-columns:1fr;}.dc:nth-child(n){grid-column:1;height:250px;}}
+.dc img{width:100%;height:100%;object-fit:cover;filter:sepia(.2) brightness(.7) contrast(1.05);transition:transform .9s cubic-bezier(.23,1,.32,1),filter .6s;}
+.dc:hover img{transform:scale(1.07);filter:sepia(.1) brightness(.6) contrast(1.1);}
+.dc-over{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,20,16,.98) 0%,rgba(26,20,16,.2) 55%,transparent);transition:all .5s;}
+.dc:hover .dc-over{background:linear-gradient(to top,rgba(26,20,16,1) 25%,rgba(26,20,16,.4) 65%,transparent);}
+.dc-info{position:absolute;bottom:0;left:0;right:0;padding:1.8rem;z-index:3;}
+.dc-reg{font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--terra);border:1px solid rgba(196,82,42,.4);padding:.2rem .6rem;display:inline-block;margin-bottom:.6rem;}
+.dc-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(1.4rem,3vw,2.2rem);letter-spacing:.04em;color:var(--paper);display:block;margin-bottom:.3rem;line-height:1;}
+.dc-detail{font-family:'Libre Baskerville',serif;font-size:.78rem;font-style:italic;color:rgba(242,237,228,.5);line-height:1.65;opacity:0;transform:translateY(8px);transition:all .4s;}
+.dc:hover .dc-detail{opacity:1;transform:translateY(0);}
+.dc-foot{display:flex;align-items:center;justify-content:space-between;margin-top:.8rem;opacity:0;transform:translateY(8px);transition:all .4s .05s;}
+.dc:hover .dc-foot{opacity:1;transform:translateY(0);}
+.dc-price{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--terra);letter-spacing:.05em;}
+.dc-price small{font-family:'IBM Plex Mono',monospace;font-size:.55rem;color:rgba(242,237,228,.35);}
+.dc-arrow{width:36px;height:36px;border:1px solid rgba(196,82,42,.4);display:flex;align-items:center;justify-content:center;color:var(--terra);transition:all .3s;}
+.dc:hover .dc-arrow{background:var(--terra);color:var(--paper);}
+
+/* EXPERIENCES */
+.exp-sect{background:var(--paper2);}
+.exp-inner{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;}
+@media(max-width:900px){.exp-inner{grid-template-columns:1fr;gap:3rem;}}
+.exp-row{padding:1.4rem 0;border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:1.5rem;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.exp-row::before{content:'';position:absolute;left:-100%;top:0;bottom:0;width:100%;background:linear-gradient(90deg,transparent,rgba(196,82,42,.04),transparent);transition:left .5s;}
+.exp-row:hover::before{left:100%;}
+.exp-row:hover{padding-left:.8rem;border-bottom-color:var(--terra);}
+.exp-n{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--border2);min-width:40px;line-height:1;transition:color .3s;}
+.exp-row:hover .exp-n{color:var(--terra);}
+.exp-name{font-family:'Instrument Serif',serif;font-size:1.25rem;color:var(--ink);transition:color .3s;margin-bottom:.2rem;}
+.exp-row:hover .exp-name{color:var(--terra);}
+.exp-desc{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:var(--text);line-height:1.65;}
+.exp-arr{opacity:0;transform:translateX(-8px);transition:all .3s;color:var(--terra);margin-left:auto;flex-shrink:0;}
+.exp-row:hover .exp-arr{opacity:1;transform:translateX(0);}
+.exp-visual{position:relative;height:560px;}
+@media(max-width:900px){.exp-visual{height:280px;}}
+.exp-main{position:absolute;top:0;right:0;width:88%;height:83%;overflow:hidden;box-shadow:8px 8px 0 var(--border);animation:imgGlowPulse 5s ease-in-out infinite;}
+@keyframes imgGlowPulse{0%,100%{box-shadow:8px 8px 0 var(--border);}50%{box-shadow:8px 8px 0 var(--terra),12px 12px 30px rgba(196,82,42,.15);}}
+.exp-main img{width:100%;height:100%;object-fit:cover;filter:sepia(.15) brightness(.75);}
+.exp-accent{position:absolute;bottom:0;left:0;width:42%;height:40%;overflow:hidden;border:4px solid var(--paper2);box-shadow:4px 4px 0 var(--border);}
+.exp-accent img{width:100%;height:100%;object-fit:cover;filter:sepia(.2) brightness(.7);}
+.exp-badge{position:absolute;top:2rem;left:0;z-index:2;background:var(--terra);color:var(--white);font-family:'IBM Plex Mono',monospace;padding:.5rem 1.2rem;font-size:.6rem;letter-spacing:.25em;text-transform:uppercase;animation:floatBadge 3.5s ease-in-out infinite;}
+@keyframes floatBadge{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+/* PARALLAX */
+.para-sect{height:65vh;min-height:420px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.para-img{position:absolute;inset:-20%;will-change:transform;}
+.para-img img{width:100%;height:100%;object-fit:cover;filter:sepia(.4) brightness(.28) contrast(1.1);}
+.para-over{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(26,20,16,.06) 0px,rgba(26,20,16,.06) 1px,transparent 1px,transparent 4px),linear-gradient(to bottom,rgba(26,20,16,.55),rgba(26,20,16,.5));}
+.para-body{position:relative;z-index:2;text-align:center;padding:0 6%;}
+.para-body blockquote{font-family:'Instrument Serif',serif;font-style:italic;font-size:clamp(1.8rem,4.5vw,3.8rem);color:var(--paper);max-width:850px;margin:0 auto;line-height:1.25;}
+.para-body blockquote em{color:var(--terra);font-style:normal;}
+.para-body cite{display:block;margin-top:1.5rem;font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.35em;text-transform:uppercase;color:var(--terra);font-style:normal;}
+
+/* PACKAGES */
+.pkg-sect{background:var(--ink);}
+.pkg-sect .eyebrow,.pkg-sect .sec-title{color:var(--paper);}
+.pkg-sect .sec-title em{color:var(--terra);}
+.pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:4rem;border:1px solid rgba(242,237,228,.07);}
+@media(max-width:900px){.pkg-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.pkg-grid{grid-template-columns:1fr;}}
+.pkg-card{border-right:1px solid rgba(242,237,228,.07);padding:3rem 2.5rem;position:relative;overflow:hidden;cursor:pointer;transition:background .4s;will-change:transform;}
+.pkg-card:last-child{border-right:none;}
+@media(max-width:900px){.pkg-card:nth-child(2){border-right:none;}.pkg-card:nth-child(n+3){border-top:1px solid rgba(242,237,228,.07);}}
+.pkg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--terra);transform:scaleX(0);transition:transform .5s cubic-bezier(.23,1,.32,1);}
+.pkg-card:hover::before,.pkg-card.feat::before{transform:scaleX(1);}
+.pkg-card:hover{background:rgba(242,237,228,.03);}
+.pkg-card.feat{background:rgba(196,82,42,.05);border-color:rgba(196,82,42,.15);}
+.feat-badge{position:absolute;top:0;right:2rem;background:var(--terra);color:var(--white);font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;padding:.3rem .8rem;}
+.pkg-num{font-family:'Bebas Neue',sans-serif;font-size:5rem;color:rgba(242,237,228,.04);position:absolute;top:1.5rem;right:1.5rem;line-height:1;transition:color .4s;}
+.pkg-card:hover .pkg-num{color:rgba(196,82,42,.07);}
+.pkg-icon{font-size:1.5rem;margin-bottom:2rem;}
+.pkg-name{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.05em;color:var(--paper);margin-bottom:.3rem;}
+.pkg-tag{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--terra);margin-bottom:1.5rem;}
+.pkg-desc{font-family:'Libre Baskerville',serif;font-size:.85rem;line-height:1.85;color:rgba(242,237,228,.45);margin-bottom:2rem;}
+.pkg-feats{list-style:none;display:flex;flex-direction:column;gap:.65rem;margin-bottom:2.5rem;}
+.pkg-feats li{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:rgba(242,237,228,.4);display:flex;align-items:center;gap:.7rem;}
+.pkg-feats li::before{content:'→';color:var(--terra);flex-shrink:0;}
+.pkg-price{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;color:var(--terra);letter-spacing:.03em;line-height:1;margin-bottom:2rem;}
+.pkg-price small{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:rgba(242,237,228,.3);}
+.pkg-btn{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--terra);background:none;border:1px solid rgba(196,82,42,.3);padding:.6rem 1.5rem;cursor:pointer;transition:all .3s;display:inline-flex;align-items:center;gap:.6rem;}
+.pkg-btn:hover{background:var(--terra);color:var(--white);border-color:var(--terra);}
+
+/* STATS */
+.stats-sect{background:var(--paper3);}
+.stats-inner{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;}
+@media(max-width:900px){.stats-inner{grid-template-columns:1fr;gap:3rem;}}
+.stats-visual{position:relative;height:500px;}
+@media(max-width:900px){.stats-visual{height:260px;}}
+.sv-main{position:absolute;top:0;left:0;width:80%;height:80%;overflow:hidden;box-shadow:8px 8px 0 var(--border);}
+.sv-main img{width:100%;height:100%;object-fit:cover;filter:sepia(.2) brightness(.75);}
+.sv-card{position:absolute;bottom:0;right:0;width:55%;background:var(--ink);padding:1.8rem;animation:accentGlow 5s ease-in-out infinite;}
+@keyframes accentGlow{0%,100%{box-shadow:-4px -4px 0 var(--terra);}50%{box-shadow:-4px -4px 0 var(--terra),-8px -8px 20px rgba(196,82,42,.2);}}
+.sv-card-label{font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.3em;text-transform:uppercase;color:var(--terra);margin-bottom:.4rem;}
+.sv-card-num{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--paper);line-height:1;}
+.sv-card-num em{color:var(--terra);font-style:normal;}
+.stats-nums{display:grid;grid-template-columns:1fr 1fr;gap:3rem;}
+@media(max-width:450px){.stats-nums{grid-template-columns:1fr;gap:2rem;}}
+.sn-num{font-family:'Bebas Neue',sans-serif;font-size:4rem;color:var(--ink);line-height:1;display:inline-block;transition:color .4s;}
+.sn-num.glowing{color:var(--terra);text-shadow:2px 2px 0 rgba(196,82,42,.2);}
+.sn-suf{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--terra);}
+.sn-lbl{font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text2);margin-top:.4rem;display:block;}
+.sn-desc{font-family:'Libre Baskerville',serif;font-size:.78rem;font-style:italic;color:var(--text2);margin-top:.25rem;line-height:1.5;}
+
+/* REGIONS */
+.regions-sect{background:var(--paper2);}
+.regions-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:4rem;}
+@media(max-width:900px){.regions-grid{grid-template-columns:repeat(2,1fr);}}
+.reg-card{position:relative;height:270px;overflow:hidden;cursor:pointer;will-change:transform;}
+.reg-card::after{content:'';position:absolute;inset:0;border:2px solid transparent;pointer-events:none;z-index:3;transition:all .5s;}
+.reg-card:hover::after{border-color:var(--terra);box-shadow:inset 0 0 15px rgba(196,82,42,.1),0 0 20px rgba(196,82,42,.15);}
+.reg-card::before{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);transition:left .7s;z-index:4;pointer-events:none;}
+.reg-card:hover::before{left:150%;}
+.reg-card img{width:100%;height:100%;object-fit:cover;filter:sepia(.25) brightness(.6) contrast(1.05);transition:transform .8s,filter .5s;}
+.reg-card:hover img{transform:scale(1.06);filter:sepia(.1) brightness(.5);}
+.reg-over{position:absolute;inset:0;background:linear-gradient(to top,rgba(26,20,16,.92) 0%,transparent 55%);}
+.reg-info{position:absolute;bottom:0;left:0;right:0;padding:1.3rem;z-index:2;}
+.reg-name{font-family:'Bebas Neue',sans-serif;font-size:1.2rem;letter-spacing:.1em;color:var(--paper);display:block;}
+.reg-count{font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.2em;color:var(--terra);text-transform:uppercase;}
+
+/* GALLERY */
+.gal-sect{background:var(--paper);padding-bottom:0;}
+.gallery-wrap{margin-top:3rem;overflow:hidden;padding-bottom:5rem;}
+.gal-row{display:flex;gap:3px;margin-bottom:3px;will-change:transform;}
+.gal-row.row1{animation:galLeft 35s linear infinite;}
+.gal-row.row2{animation:galRight 30s linear infinite;}
+.gal-row.row3{animation:galLeft 40s linear infinite;}
+.gal-row:hover{animation-play-state:paused;}
+@keyframes galLeft{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+@keyframes galRight{0%{transform:translateX(-50%);}100%{transform:translateX(0);}}
+.gal-img{flex-shrink:0;width:280px;height:190px;overflow:hidden;position:relative;}
+.gal-img::after{content:'';position:absolute;inset:0;border:2px solid transparent;pointer-events:none;z-index:3;transition:all .4s;}
+.gal-img:hover::after{border-color:rgba(196,82,42,.7);box-shadow:0 0 12px rgba(196,82,42,.25),inset 0 0 10px rgba(196,82,42,.05);}
+.gal-img img{width:100%;height:100%;object-fit:cover;filter:sepia(.2) brightness(.75);transition:transform .5s,filter .4s;}
+.gal-img:hover img{transform:scale(1.06);filter:sepia(.1) brightness(.85);}
+.gal-label{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,rgba(26,20,16,.9),transparent);padding:.7rem .8rem .5rem;font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:rgba(242,237,228,.6);opacity:0;transition:opacity .3s;}
+.gal-img:hover .gal-label{opacity:1;}
+@media(max-width:600px){.gal-img{width:220px;height:155px;}}
+
+/* TESTIMONIALS */
+.testi-sect{background:var(--ink2);}
+.testi-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:3rem;flex-wrap:wrap;gap:1.5rem;}
+.tbn-wrap{display:flex;gap:.5rem;}
+.tbn{width:42px;height:42px;border:1px solid rgba(242,237,228,.1);background:transparent;color:rgba(242,237,228,.35);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;}
+.tbn:hover{border-color:var(--terra);color:var(--terra);}
+.testi-track-wrap{overflow:hidden;}
+.testi-track{display:flex;gap:1px;transition:transform .6s cubic-bezier(.23,1,.32,1);}
+.tcard{min-width:380px;flex-shrink:0;border:1px solid rgba(242,237,228,.06);padding:2.5rem;background:rgba(242,237,228,.02);transition:all .4s;position:relative;}
+@media(max-width:480px){.tcard{min-width:300px;}}
+.tcard.act{border-color:rgba(196,82,42,.25);background:rgba(196,82,42,.03);}
+.tcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--terra);transform:scaleX(0);transition:transform .4s;}
+.tcard.act::before{transform:scaleX(1);}
+.tcard-stars{display:flex;gap:3px;margin-bottom:1.2rem;}
+.tstar{width:10px;height:10px;background:var(--terra);clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+.tcard-text{font-family:'Instrument Serif',serif;font-style:italic;font-size:1rem;color:rgba(242,237,228,.8);line-height:1.75;margin-bottom:2rem;}
+.tcard-author{display:flex;align-items:center;gap:.9rem;}
+.tcard-av{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:var(--terra);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--white);letter-spacing:.05em;}
+.tcard-name{font-family:'IBM Plex Mono',monospace;font-size:.78rem;font-weight:500;color:var(--paper);}
+.tcard-trip{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--terra);}
+.testi-dots{display:flex;gap:6px;margin-top:2rem;}
+.tdot{width:5px;height:5px;border-radius:50%;background:rgba(242,237,228,.12);cursor:pointer;transition:all .3s;}
+.tdot.act{background:var(--terra);width:20px;border-radius:2px;}
+.testi-sect .eyebrow,.testi-sect .sec-title{color:var(--paper);}
+.testi-sect .sec-title em{color:var(--terra);}
+
+/* NEWSLETTER */
+.nl-sect{background:var(--terra);padding:6rem 5%;text-align:center;position:relative;overflow:hidden;}
+.nl-sect::before{content:'';position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23F2EDE4' fill-opacity='0.07'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");}
+.nl-sect .eyebrow{color:rgba(242,237,228,.7);justify-content:center;}
+.nl-sect .eyebrow::before,.nl-sect .eyebrow::after{color:rgba(242,237,228,.3);}
+.nl-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,7vw,6rem);letter-spacing:.04em;color:var(--white);line-height:.9;margin-bottom:1rem;position:relative;z-index:1;}
+.nl-sub{font-family:'Libre Baskerville',serif;font-style:italic;font-size:.95rem;color:rgba(255,255,255,.72);max-width:440px;margin:0 auto 3rem;line-height:1.85;position:relative;z-index:1;}
+.nl-form{display:flex;max-width:500px;margin:0 auto;position:relative;z-index:1;}
+@media(max-width:600px){.nl-form{flex-direction:column;}}
+.nl-input{flex:1;background:rgba(26,20,16,.2);border:none;border-bottom:2px solid rgba(255,255,255,.35);padding:.9rem 1.2rem;color:var(--white);font-family:'IBM Plex Mono',monospace;font-size:.78rem;outline:none;transition:border-color .3s;}
+.nl-input:focus{border-bottom-color:var(--white);}
+.nl-input::placeholder{color:rgba(255,255,255,.45);}
+.nl-btn{background:var(--ink);color:var(--paper);border:none;padding:.9rem 2rem;font-family:'IBM Plex Mono',monospace;font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;white-space:nowrap;transition:all .3s;}
+.nl-btn:hover{background:var(--ink2);}
+
+/* FOOTER */
+footer{background:var(--ink);padding:5rem 5% 2.5rem;}
+.foot-grid{display:grid;grid-template-columns:1.8fr 1fr 1fr 1fr;gap:4rem;margin-bottom:4rem;border-bottom:1px solid rgba(242,237,228,.07);padding-bottom:4rem;}
+@media(max-width:900px){.foot-grid{grid-template-columns:1fr 1fr;gap:2.5rem;}}
+@media(max-width:480px){.foot-grid{grid-template-columns:1fr;}}
+.foot-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.3em;color:var(--paper);text-decoration:none;display:block;margin-bottom:1rem;}
+.foot-logo em{color:var(--terra);font-style:normal;}
+.foot-brand p{font-family:'Libre Baskerville',serif;font-style:italic;font-size:.82rem;line-height:1.85;color:rgba(242,237,228,.35);max-width:260px;margin-bottom:1.5rem;}
+.socials{display:flex;gap:.5rem;}
+.social{width:36px;height:36px;border:1px solid rgba(242,237,228,.09);display:flex;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace;font-size:.7rem;font-weight:500;color:rgba(242,237,228,.28);text-decoration:none;transition:all .3s;}
+.social:hover{border-color:var(--terra);color:var(--terra);}
+.foot-col h4{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;letter-spacing:.15em;color:var(--paper);margin-bottom:1.2rem;}
+.foot-links{list-style:none;display:flex;flex-direction:column;gap:.7rem;}
+.foot-links a{font-family:'IBM Plex Mono',monospace;font-size:.7rem;color:rgba(242,237,228,.28);text-decoration:none;display:flex;align-items:center;gap:.5rem;transition:color .3s,gap .3s;}
+.foot-links a::before{content:'→';color:var(--terra);opacity:0;transition:opacity .3s;}
+.foot-links a:hover{color:var(--paper);gap:1rem;}
+.foot-links a:hover::before{opacity:1;}
+.foot-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.foot-bottom p{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:rgba(242,237,228,.18);letter-spacing:.08em;}
+.badges{display:flex;gap:.6rem;flex-wrap:wrap;}
+.badge{font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.2em;text-transform:uppercase;color:var(--terra);border:1px solid rgba(196,82,42,.22);padding:.2rem .7rem;}
+</style>
+</head>
+<body>
+<div class="cur" id="cursor"></div>
+<div class="cur-ring" id="ring"></div>
+<div id="loader"><div><div class="ld-logo"><span style="animation-delay:.04s">W</span><span style="animation-delay:.1s">A</span><span style="animation-delay:.16s">N</span><span style="animation-delay:.22s">D</span><span style="animation-delay:.28s">E</span><span style="animation-delay:.34s">R</span><span style="animation-delay:.4s">L</span><span style="animation-delay:.46s">U</span><span style="animation-delay:.52s">S</span><span style="animation-delay:.58s">T</span></div><div class="ld-line"></div><div class="ld-sub" id="loaderSub">Mapping Your World...</div></div></div>
+<div class="mob-menu" id="mobMenu"><a href="#home" onclick="closeMob()">Home</a><a href="#destinations" onclick="closeMob()">Destinations</a><a href="#experiences" onclick="closeMob()">Experiences</a><a href="#packages" onclick="closeMob()">Packages</a><a href="#contact" onclick="closeMob()">Contact</a></div>
+<nav id="nav"><a href="#home" class="logo">WANDER<em>LUST</em></a><ul class="nav-links"><li><a href="#destinations">Destinations</a></li><li><a href="#experiences">Experiences</a></li><li><a href="#packages">Packages</a></li><li><a href="#regions">Regions</a></li><li><a href="#contact">Contact</a></li></ul><button class="nav-btn"><span>Plan Your Trip</span></button><button class="hamburger" id="burger" onclick="toggleMob()"><span></span><span></span><span></span></button></nav>
+<section class="hero" id="home">
+  <div class="hero-left"><div class="hero-topo"></div><div class="hero-num">01</div><div class="hero-tag">Est. 2009 — Premium World Travel</div><h1 class="hero-h1"><div class="l"><span>Discover</span></div><div class="l"><span>Every Corner</span></div><div class="l"><span>Of The World</span></div></h1><p class="hero-sub-text">From the temples of Kyoto to the fjords of Norway — we craft journeys to the most extraordinary destinations across all seven continents.</p><div class="hero-btns"><a href="#destinations" class="btn-solid">Explore Destinations</a><a href="#packages" class="btn-line">View Packages</a></div><div class="scroll-hint"><div class="scroll-line"></div><span>Scroll to explore</span></div></div>
+  <div class="hero-right"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1000&q=85" alt="Swiss Alps"><div class="hero-coords">46.8182° N, 8.2275° E<span>Swiss Alps, Europe</span></div></div>
+</section>
+<div class="ticker-wrap"><div class="ticker"><div class="tick-item"><span class="n tick-count" data-val="120" data-suffix="+">0+</span><span class="lbl">Countries</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="50" data-suffix="K+">0K+</span><span class="lbl">Travelers Served</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="15" data-suffix="">0</span><span class="lbl">Years Excellence</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="98" data-suffix="%">0%</span><span class="lbl">Satisfaction Rate</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="500" data-suffix="+">0+</span><span class="lbl">Curated Experiences</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="7" data-suffix="">0</span><span class="lbl">Continents Covered</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="120" data-suffix="+">0+</span><span class="lbl">Countries</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="50" data-suffix="K+">0K+</span><span class="lbl">Travelers Served</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="15" data-suffix="">0</span><span class="lbl">Years Excellence</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="98" data-suffix="%">0%</span><span class="lbl">Satisfaction Rate</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="500" data-suffix="+">0+</span><span class="lbl">Curated Experiences</span></div><div class="tick-dot"></div><div class="tick-item"><span class="n tick-count" data-val="7" data-suffix="">0</span><span class="lbl">Continents Covered</span></div><div class="tick-dot"></div></div></div>
+<section class="dest-sect" id="destinations"><div class="dest-head"><div><div class="eyebrow sr from-left">Our Destinations</div><h2 class="sec-title sr from-bottom d1">The World<br><em>Awaits</em> You</h2></div><div><div class="dest-count sr from-right">08</div><p class="dest-head-right sr from-right d1"><p class="sr from-right d1" style="font-family:'Libre Baskerville',serif;font-size:.9rem;line-height:1.9;color:var(--text);">From ancient temples to arctic fjords — every destination chosen for its singular magic.</p></div></div>
+<div class="dest-grid">
+<div class="dc sr from-left"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80" alt="Swiss Alps" loading="lazy"><div class="dc-over"></div><div class="dc-info"><span class="dc-reg">Europe</span><span class="dc-name">Swiss Alps</span><p class="dc-detail">Emerald valleys, pristine glaciers and charming chalets.</p><div class="dc-foot"><div class="dc-price">₹3,49,000 <small>/ person</small></div><div class="dc-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div></div>
+<div class="dc sr from-right d1"><img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=700&q=80" alt="Taj Mahal" loading="lazy"><div class="dc-over"></div><div class="dc-info"><span class="dc-reg">Asia</span><span class="dc-name">Taj Mahal, India</span><p class="dc-detail">The world's greatest monument to love at sunrise.</p><div class="dc-foot"><div class="dc-price">₹2,32,000 <small>/ person</small></div><div class="dc-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div></div>
+<div class="dc sr from-left d1"><img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?w=600&q=80" alt="Maldives" loading="lazy"><div class="dc-over"></div><div class="dc-info"><span class="dc-reg">Indian Ocean</span><span class="dc-name">Maldives</span><p class="dc-detail">Overwater villas above crystal-clear lagoons.</p><div class="dc-foot"><div class="dc-price">₹4,56,000 <small>/ person</small></div><div class="dc-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div></div>
+<div class="dc sr from-bottom d2"><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80" alt="Paris" loading="lazy"><div class="dc-over"></div><div class="dc-info"><span class="dc-reg">Europe</span><span class="dc-name">Paris, France</span><p class="dc-detail">Art, cuisine, and romance at every corner.</p><div class="dc-foot"><div class="dc-price">₹2,57,000 <small>/ person</small></div><div class="dc-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div></div>
+<div class="dc sr from-right d2"><img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600&q=80" alt="Safari" loading="lazy"><div class="dc-over"></div><div class="dc-info"><span class="dc-reg">Africa</span><span class="dc-name">Serengeti, Tanzania</span><p class="dc-detail">Witness the Great Migration. Luxury camps under stars.</p><div class="dc-foot"><div class="dc-price">₹5,64,000 <small>/ person</small></div><div class="dc-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div></div>
+<div class="dc sr from-left d2"><img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=700&q=80" alt="Kyoto" loading="lazy"><div class="dc-over"></div><div class="dc-info"><span class="dc-reg">Asia</span><span class="dc-name">Kyoto, Japan</span><p class="dc-detail">Cherry blossoms, bamboo groves, ancient temples.</p><div class="dc-foot"><div class="dc-price">₹3,23,000 <small>/ person</small></div><div class="dc-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div></div>
+<div class="dc sr from-bottom d3"><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80" alt="New York" loading="lazy"><div class="dc-over"></div><div class="dc-info"><span class="dc-reg">Americas</span><span class="dc-name">New York City</span><p class="dc-detail">Broadway, iconic skylines, the city that never sleeps.</p><div class="dc-foot"><div class="dc-price">₹2,07,000 <small>/ person</small></div><div class="dc-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div></div>
+<div class="dc sr from-right d3"><img src="https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?w=500&q=80" alt="Bali" loading="lazy"><div class="dc-over"></div><div class="dc-info"><span class="dc-reg">Southeast Asia</span><span class="dc-name">Bali, Indonesia</span><p class="dc-detail">Rice fields, ancient temples, world-class wellness.</p><div class="dc-foot"><div class="dc-price">₹1,82,000 <small>/ person</small></div><div class="dc-arrow"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div></div>
+</div></section>
+<section class="exp-sect" id="experiences"><div class="exp-inner"><div><div class="eyebrow sr from-left">What We Offer</div><h2 class="sec-serif sr from-bottom d1">Bespoke <em>World</em><br>Experiences</h2><p class="sr from-left d2" style="font-family:'Libre Baskerville',serif;font-style:italic;font-size:.88rem;line-height:1.9;color:var(--text);margin-bottom:3rem;">Every journey is tailored with meticulous care — blending cultural immersion, luxury, and unforgettable adventure.</p><div><div class="exp-row sr from-left d1 anim-flip"><span class="exp-n">01</span><div><div class="exp-name">Luxury Safari Expeditions</div><p class="exp-desc">Track the Big Five across Kenya and Tanzania with private jeep and expert guides.</p></div><svg class="exp-arr" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div><div class="exp-row sr from-left d2 anim-flip"><span class="exp-n">02</span><div><div class="exp-name">Cultural Immersion Tours</div><p class="exp-desc">Live like a local in Kyoto, Marrakech, or Cartagena with private cultural access.</p></div><svg class="exp-arr" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div><div class="exp-row sr from-left d3 anim-flip"><span class="exp-n">03</span><div><div class="exp-name">Arctic & Polar Adventures</div><p class="exp-desc">Northern Lights in Iceland, Antarctica cruises, earth's last frontiers.</p></div><svg class="exp-arr" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div><div class="exp-row sr from-left d4 anim-flip"><span class="exp-n">04</span><div><div class="exp-name">Wellness & Retreat Journeys</div><p class="exp-desc">Ayurveda in Kerala, yoga on Santorini, spa retreats that restore your soul.</p></div><svg class="exp-arr" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div><div class="exp-row sr from-left d5 anim-flip"><span class="exp-n">05</span><div><div class="exp-name">Culinary & Wine Travel</div><p class="exp-desc">Michelin-starred dining in Tokyo, private cooking classes in Tuscany.</p></div><svg class="exp-arr" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></div></div></div><div class="exp-visual sr from-right d1"><div class="exp-main"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=700&q=80" alt="Experience" loading="lazy"></div><div class="exp-accent"><img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=500&q=80" alt="Adventure" loading="lazy"></div><div class="exp-badge">✦ Award-Winning Curation</div></div></div></section>
+<div class="para-sect"><div class="para-img" id="parallaxImg"><img src="https://images.unsplash.com/photo-1500835556837-99ac94a94552?w=1400&q=80" alt="World" loading="lazy"></div><div class="para-over"></div><div class="para-body"><blockquote class="sr from-bottom d1">"The world is a book, and those who do not travel read only <em>one page.</em>"<cite>— Saint Augustine</cite></blockquote></div></div>
+<section class="pkg-sect" id="packages"><div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:2rem;"><div><div class="eyebrow sr from-left">Travel Packages</div><h2 class="sec-title sr from-bottom d1">Choose Your<br><em>Journey</em></h2></div><p class="sr from-right d2" style="max-width:340px;font-family:'Libre Baskerville',serif;font-style:italic;font-size:.88rem;line-height:1.9;color:rgba(242,237,228,.4);">Three tiers of extraordinary — from cultural escapes to ultra-luxury expeditions.</p></div>
+<div class="pkg-grid"><div class="pkg-card sr from-left d1 anim-pop"><div class="pkg-num">01</div><div class="pkg-icon">✦</div><div class="pkg-name">Explorer</div><div class="pkg-tag">Classic Journeys</div><p class="pkg-desc">Thoughtfully curated itineraries to iconic destinations worldwide. Perfect for first-time luxury travellers.</p><ul class="pkg-feats"><li>4–5 Star Accommodations</li><li>Expert Local Guides</li><li>Airport Transfers</li><li>Flexible Cancellation</li><li>24/7 Support</li></ul><div class="pkg-price">₹2,07,000<small> / person</small></div><button class="pkg-btn">Explore <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><div class="pkg-card feat sr from-bottom d2 anim-pop"><div class="feat-badge">Most Popular</div><div class="pkg-num">02</div><div class="pkg-icon">◈</div><div class="pkg-name">Signature</div><div class="pkg-tag">Premium Bespoke</div><p class="pkg-desc">Fully personalised itineraries with private guides, luxury hotels, and exclusive access unavailable to the public.</p><ul class="pkg-feats"><li>5-Star & Boutique Hotels</li><li>Private Dedicated Guide</li><li>Private Transfers</li><li>Exclusive Cultural Access</li><li>Personal Concierge</li></ul><div class="pkg-price">₹4,81,000<small> / person</small></div><button class="pkg-btn">Book Now <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div><div class="pkg-card sr from-right d1 anim-pop"><div class="pkg-num">03</div><div class="pkg-icon">♛</div><div class="pkg-name">Ultra Luxe</div><div class="pkg-tag">White Glove Service</div><p class="pkg-desc">The pinnacle of world travel. Private jets, seven-star hotels, and one-of-a-kind experiences crafted exclusively for you.</p><ul class="pkg-feats"><li>Private Jet Transfers</li><li>Palace & Resort Residences</li><li>Private Yacht Charters</li><li>Michelin-Star Dining</li><li>24/7 Personal Butler</li></ul><div class="pkg-price">₹15L+<small> / person</small></div><button class="pkg-btn">Enquire <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div></div></section>
+<section class="stats-sect" id="about"><div class="stats-inner"><div class="stats-visual sr from-left"><div class="sv-main"><img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=700&q=80" alt="World" loading="lazy"></div><div class="sv-card sr from-right d2"><div class="sv-card-label">✦ Global Reach</div><div class="sv-card-num">120<em>+</em></div><div style="font-family:'IBM Plex Mono',monospace;font-size:.55rem;letter-spacing:.15em;color:rgba(242,237,228,.3);margin-top:.3rem;">Countries We Serve</div></div></div><div><div class="eyebrow sr from-right">By The Numbers</div><h2 class="sec-serif sr from-bottom d1">15 Years of <em>Excellence</em></h2><p class="sr from-right d2" style="font-family:'Libre Baskerville',serif;font-style:italic;font-size:.88rem;line-height:1.9;color:var(--text);margin-bottom:3.5rem;">Since 2009, helping thousands discover the world's most extraordinary destinations.</p><div class="stats-nums"><div class="sr from-bottom d1"><div><span class="sn-num" data-target="50000">0</span><span class="sn-suf">+</span></div><span class="sn-lbl">Happy Travellers</span><p class="sn-desc">Across 120+ countries worldwide</p></div><div class="sr from-bottom d2"><div><span class="sn-num" data-target="98">0</span><span class="sn-suf">%</span></div><span class="sn-lbl">Satisfaction Rate</span><p class="sn-desc">Verified traveller reviews</p></div><div class="sr from-bottom d3"><div><span class="sn-num" data-target="500">0</span><span class="sn-suf">+</span></div><span class="sn-lbl">Experiences</span><p class="sn-desc">Across all 7 continents</p></div><div class="sr from-bottom d4"><div><span class="sn-num" data-target="15">0</span><span class="sn-suf">yrs</span></div><span class="sn-lbl">In Operation</span><p class="sn-desc">Trusted luxury travel name</p></div></div></div></div></section>
+<section class="regions-sect" id="regions"><div class="eyebrow sr from-left">Explore By Region</div><h2 class="sec-title sr from-bottom d1">Every Corner <em>Covered</em></h2><div class="regions-grid"><div class="reg-card sr from-bottom d1"><img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=500&q=80" alt="Europe" loading="lazy"><div class="reg-over"></div><div class="reg-info"><span class="reg-name">Europe</span><span class="reg-count">42 Destinations</span></div></div><div class="reg-card sr from-bottom d2"><img src="https://images.unsplash.com/photo-1480796927426-f609979314bd?w=500&q=80" alt="Asia" loading="lazy"><div class="reg-over"></div><div class="reg-info"><span class="reg-name">Asia</span><span class="reg-count">38 Destinations</span></div></div><div class="reg-card sr from-bottom d3"><img src="https://images.unsplash.com/photo-1523805009345-7448845a9e53?w=500&q=80" alt="Africa" loading="lazy"><div class="reg-over"></div><div class="reg-info"><span class="reg-name">Africa</span><span class="reg-count">18 Destinations</span></div></div><div class="reg-card sr from-bottom d4"><img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=500&q=80" alt="Americas" loading="lazy"><div class="reg-over"></div><div class="reg-info"><span class="reg-name">Americas</span><span class="reg-count">24 Destinations</span></div></div><div class="reg-card sr from-left d2"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=500&q=80" alt="Middle East" loading="lazy"><div class="reg-over"></div><div class="reg-info"><span class="reg-name">Middle East</span><span class="reg-count">12 Destinations</span></div></div><div class="reg-card sr from-right d2"><img src="https://images.unsplash.com/photo-1529108190281-9a4f620bc2d8?w=500&q=80" alt="Oceania" loading="lazy"><div class="reg-over"></div><div class="reg-info"><span class="reg-name">Oceania</span><span class="reg-count">10 Destinations</span></div></div><div class="reg-card sr from-bottom d5"><img src="https://images.unsplash.com/photo-1531072901881-d644216d4bf9?w=500&q=80" alt="Polar" loading="lazy"><div class="reg-over"></div><div class="reg-info"><span class="reg-name">Polar Regions</span><span class="reg-count">6 Expeditions</span></div></div><div class="reg-card sr from-bottom d6"><img src="https://images.unsplash.com/photo-1500049242364-5f500807cdd7?w=500&q=80" alt="Islands" loading="lazy"><div class="reg-over"></div><div class="reg-info"><span class="reg-name">Island Escapes</span><span class="reg-count">30 Destinations</span></div></div></div></section>
+<section class="gal-sect"><div class="eyebrow sr from-left">World in Images</div><h2 class="sec-title sr from-bottom d1">Through Our <em>Lens</em></h2><div class="gallery-wrap sr from-bottom"><div class="gal-row row1"><div class="gal-img"><img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=400&q=70" loading="lazy"><div class="gal-label">Taj Mahal, India</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=70" loading="lazy"><div class="gal-label">Swiss Alps</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=70" loading="lazy"><div class="gal-label">Paris, France</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?w=400&q=70" loading="lazy"><div class="gal-label">Maldives</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=400&q=70" loading="lazy"><div class="gal-label">Serengeti Safari</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&q=70" loading="lazy"><div class="gal-label">Kyoto, Japan</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&q=70" loading="lazy"><div class="gal-label">New York City</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?w=400&q=70" loading="lazy"><div class="gal-label">Bali, Indonesia</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=400&q=70" loading="lazy"><div class="gal-label">Taj Mahal, India</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=400&q=70" loading="lazy"><div class="gal-label">Swiss Alps</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=400&q=70" loading="lazy"><div class="gal-label">Paris, France</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?w=400&q=70" loading="lazy"><div class="gal-label">Maldives</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=400&q=70" loading="lazy"><div class="gal-label">Serengeti Safari</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=400&q=70" loading="lazy"><div class="gal-label">Kyoto, Japan</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=400&q=70" loading="lazy"><div class="gal-label">New York City</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1532274402911-5a369e4c4bb5?w=400&q=70" loading="lazy"><div class="gal-label">Bali, Indonesia</div></div></div><div class="gal-row row2"><div class="gal-img"><img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=400&q=70" loading="lazy"><div class="gal-label">Lisbon, Portugal</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1480796927426-f609979314bd?w=400&q=70" loading="lazy"><div class="gal-label">Seoul, Korea</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1523805009345-7448845a9e53?w=400&q=70" loading="lazy"><div class="gal-label">Cape Town, SA</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=70" loading="lazy"><div class="gal-label">Himalayas, Nepal</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&q=70" loading="lazy"><div class="gal-label">Kerala, India</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=400&q=70" loading="lazy"><div class="gal-label">Marrakech, Morocco</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1477587458883-47145ed6a498?w=400&q=70" loading="lazy"><div class="gal-label">Santorini, Greece</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?w=400&q=70" loading="lazy"><div class="gal-label">Costa Rica</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=400&q=70" loading="lazy"><div class="gal-label">Lisbon, Portugal</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1480796927426-f609979314bd?w=400&q=70" loading="lazy"><div class="gal-label">Seoul, Korea</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1523805009345-7448845a9e53?w=400&q=70" loading="lazy"><div class="gal-label">Cape Town, SA</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&q=70" loading="lazy"><div class="gal-label">Himalayas, Nepal</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&q=70" loading="lazy"><div class="gal-label">Kerala, India</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=400&q=70" loading="lazy"><div class="gal-label">Marrakech, Morocco</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1477587458883-47145ed6a498?w=400&q=70" loading="lazy"><div class="gal-label">Santorini, Greece</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1594737625785-a6cbdabd333c?w=400&q=70" loading="lazy"><div class="gal-label">Costa Rica</div></div></div><div class="gal-row row3"><div class="gal-img"><img src="https://images.unsplash.com/photo-1529108190281-9a4f620bc2d8?w=400&q=70" loading="lazy"><div class="gal-label">New Zealand</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1531072901881-d644216d4bf9?w=400&q=70" loading="lazy"><div class="gal-label">Northern Lights</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1500049242364-5f500807cdd7?w=400&q=70" loading="lazy"><div class="gal-label">Fiji Islands</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=400&q=70" loading="lazy"><div class="gal-label">Patagonia, Chile</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=400&q=70" loading="lazy"><div class="gal-label">London, UK</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=400&q=70" loading="lazy"><div class="gal-label">Goa, India</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=400&q=70" loading="lazy"><div class="gal-label">Kerala Backwaters</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1561361058-c24cecae35ca?w=400&q=70" loading="lazy"><div class="gal-label">Varanasi, India</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1529108190281-9a4f620bc2d8?w=400&q=70" loading="lazy"><div class="gal-label">New Zealand</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1531072901881-d644216d4bf9?w=400&q=70" loading="lazy"><div class="gal-label">Northern Lights</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1500049242364-5f500807cdd7?w=400&q=70" loading="lazy"><div class="gal-label">Fiji Islands</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=400&q=70" loading="lazy"><div class="gal-label">Patagonia, Chile</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=400&q=70" loading="lazy"><div class="gal-label">London, UK</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=400&q=70" loading="lazy"><div class="gal-label">Goa, India</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=400&q=70" loading="lazy"><div class="gal-label">Kerala Backwaters</div></div><div class="gal-img"><img src="https://images.unsplash.com/photo-1561361058-c24cecae35ca?w=400&q=70" loading="lazy"><div class="gal-label">Varanasi, India</div></div></div></div></section>
+<section class="testi-sect"><div class="testi-head"><div><div class="eyebrow sr from-left">Traveller Stories</div><h2 class="sec-title sr from-bottom d1">Words From <em>Our Guests</em></h2></div><div class="tbn-wrap"><button class="tbn" onclick="slide(-1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button><button class="tbn" onclick="slide(1)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button></div></div><div class="testi-track-wrap"><div class="testi-track" id="track"><div class="tcard act sr from-bottom"><div class="tcard-stars"><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div></div><p class="tcard-text">"The Swiss Alps trip exceeded every expectation. Private chalet, helicopter transfers, and a guide who knew every hidden trail."</p><div class="tcard-author"><div class="tcard-av">JC</div><div><div class="tcard-name">James Crawford</div><div class="tcard-trip">Swiss Alps Expedition</div></div></div></div><div class="tcard sr from-bottom"><div class="tcard-stars"><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div></div><p class="tcard-text">"Our Serengeti safari was magical — great migration, extraordinary camps, and a team who anticipated every need."</p><div class="tcard-author"><div class="tcard-av">SA</div><div><div class="tcard-name">Sophia Andersen</div><div class="tcard-trip">Serengeti Safari, Tanzania</div></div></div></div><div class="tcard sr from-bottom"><div class="tcard-stars"><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div></div><p class="tcard-text">"Kyoto in cherry blossom season with exclusive temple access before dawn. An unforgettable masterpiece of a trip."</p><div class="tcard-author"><div class="tcard-av">MK</div><div><div class="tcard-name">Mihail Kovač</div><div class="tcard-trip">Japan Cultural Journey</div></div></div></div><div class="tcard sr from-bottom"><div class="tcard-stars"><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div></div><p class="tcard-text">"The Maldives Ultra Luxe package — private island, butler, sunset cruise. Wanderlust turned our honeymoon into a lifelong memory."</p><div class="tcard-author"><div class="tcard-av">NP</div><div><div class="tcard-name">Natasha & Pierre Morel</div><div class="tcard-trip">Maldives Honeymoon</div></div></div></div><div class="tcard sr from-bottom"><div class="tcard-stars"><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div><div class="tstar"></div></div><p class="tcard-text">"As a solo traveller the Wanderlust concierge team made me feel completely safe from Lisbon to Morocco. Truly professional."</p><div class="tcard-author"><div class="tcard-av">AL</div><div><div class="tcard-name">Amara Lee</div><div class="tcard-trip">Solo Europe & Morocco Tour</div></div></div></div></div></div><div class="testi-dots" id="dots"><div class="tdot act" onclick="goTo(0)"></div><div class="tdot" onclick="goTo(1)"></div><div class="tdot" onclick="goTo(2)"></div><div class="tdot" onclick="goTo(3)"></div><div class="tdot" onclick="goTo(4)"></div></div></section>
+<section class="nl-sect" id="contact"><div class="eyebrow sr from-bottom">Start Your Journey</div><h2 class="nl-title sr from-bottom d1">Plan Your<br>Dream Trip</h2><p class="nl-sub sr from-bottom d2">Join thousands of travellers who trust Wanderlust. Curated guides, exclusive deals, and early access to our most sought-after packages.</p><div class="nl-form sr from-bottom d3"><input type="email" class="nl-input" placeholder="Your email address" id="nlEmail"><button class="nl-btn" id="nlBtn">Subscribe</button></div><p class="sr from-bottom d4" style="font-family:'IBM Plex Mono',monospace;font-size:.58rem;letter-spacing:.15em;color:rgba(255,255,255,.35);margin-top:1rem;">No spam. Unsubscribe anytime.</p></section>
+<footer><div class="foot-grid"><div class="foot-brand sr from-left"><a href="#home" class="foot-logo">WANDER<em>LUST</em></a><p>The world's premier luxury travel house — crafting extraordinary journeys to every corner of the globe since 2009.</p><div class="socials"><a href="#" class="social">in</a><a href="#" class="social">ig</a><a href="#" class="social">fb</a><a href="#" class="social">yt</a></div></div><div class="foot-col sr from-bottom d1"><h4>Destinations</h4><ul class="foot-links"><li><a href="#">Europe</a></li><li><a href="#">Asia Pacific</a></li><li><a href="#">Africa & Mideast</a></li><li><a href="#">The Americas</a></li><li><a href="#">Polar Expeditions</a></li></ul></div><div class="foot-col sr from-bottom d2"><h4>Experiences</h4><ul class="foot-links"><li><a href="#">Luxury Safaris</a></li><li><a href="#">Cultural Tours</a></li><li><a href="#">Wellness Retreats</a></li><li><a href="#">Culinary Journeys</a></li><li><a href="#">Private Charters</a></li></ul></div><div class="foot-col sr from-bottom d3"><h4>Company</h4><ul class="foot-links"><li><a href="#">About Us</a></li><li><a href="#">Our Team</a></li><li><a href="#">Careers</a></li><li><a href="#">Press</a></li><li><a href="#">Contact</a></li></ul></div></div><div class="foot-bottom"><p>© 2025 Wanderlust World Travel Ltd. All rights reserved.</p><div class="badges"><div class="badge">✦ IATA Accredited</div><div class="badge">◈ World Travel Awards</div><div class="badge">♛ Forbes Travel Guide</div></div><p>Privacy · Terms · Sitemap</p></div></footer>
+<script>
+const loaderSub=document.getElementById('loaderSub'),loaderEl=document.getElementById('loader');
+const msgs=['Mapping Your World...','Finding Hidden Gems...','Charting Your Course...','Almost Ready...'];
+let mi=0,p=0;
+const lt=setInterval(()=>{p+=Math.random()*12+4;if(p>=100){p=100;clearInterval(lt);loaderSub.textContent='✦ Welcome to Wanderlust';setTimeout(()=>loaderEl.classList.add('out'),600);}else if(p>25&&mi===0){mi=1;loaderSub.textContent=msgs[1];}else if(p>55&&mi===1){mi=2;loaderSub.textContent=msgs[2];}else if(p>80&&mi===2){mi=3;loaderSub.textContent=msgs[3];}},85);
+const cur=document.getElementById('cursor'),ring=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function aR(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(aR);})();
+document.querySelectorAll('a,button,.dc,.pkg-card,.tcard,.reg-card,.exp-row').forEach(el=>{el.addEventListener('mouseenter',()=>ring.classList.add('g'));el.addEventListener('mouseleave',()=>ring.classList.remove('g'));});
+window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('solid',window.scrollY>80);},{passive:true});
+function toggleMob(){document.getElementById('burger').classList.toggle('open');document.getElementById('mobMenu').classList.toggle('open');}
+function closeMob(){document.getElementById('burger').classList.remove('open');document.getElementById('mobMenu').classList.remove('open');}
+let lastSY=window.scrollY,sDir='down';
+window.addEventListener('scroll',()=>{sDir=window.scrollY>lastSY?'down':'up';lastSY=window.scrollY;},{passive:true});
+const rObs=new IntersectionObserver(entries=>{entries.forEach(e=>{const el=e.target;if(e.isIntersecting){el.classList.add('visible');el.classList.remove('exit-up','exit-down');}else if(sDir==='up'&&e.boundingClientRect.top>0){el.classList.remove('visible');el.classList.add('exit-down');}});},{threshold:0.06,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.sr').forEach(el=>rObs.observe(el));
+let rafR=false;
+function mC(){const vh=window.innerHeight;document.querySelectorAll('.sr:not(.visible)').forEach(el=>{const r=el.getBoundingClientRect();if(r.top<vh*1.02&&r.bottom>0)el.classList.add('visible');});rafR=false;}
+window.addEventListener('scroll',()=>{if(!rafR){rafR=true;requestAnimationFrame(mC);}},{passive:true});
+setTimeout(mC,150);
+let tD=false;
+const tObs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting&&!tD){tD=true;runT();}});},{threshold:.5});
+const tw=document.querySelector('.ticker-wrap');if(tw)tObs.observe(tw);
+function runT(){const s=new Set();document.querySelectorAll('.tick-count').forEach(el=>{const k=el.dataset.val;if(s.has(k))return;s.add(k);const t=parseInt(el.dataset.val),sf=el.dataset.suffix||'';const si=document.querySelectorAll(`.tick-count[data-val="${k}"]`);let c=0;const inc=t/60;const ti=setInterval(()=>{c=Math.min(c+inc,t);si.forEach(x=>x.textContent=Math.floor(c)+sf);if(c>=t){clearInterval(ti);si.forEach(x=>{x.style.transition='color .4s';x.style.color='var(--paper)';setTimeout(()=>{x.style.color='';},1100);});}},22);});}
+const cO=new IntersectionObserver(e=>{e.forEach(x=>{if(!x.isIntersecting)return;const el=x.target,t=parseInt(el.getAttribute('data-target'));let c=0;const inc=t/70;const ti=setInterval(()=>{c+=inc;if(c>=t){c=t;clearInterval(ti);el.classList.add('glowing');el.style.textShadow='2px 2px 0 rgba(196,82,42,.3)';setTimeout(()=>{el.style.textShadow='';},900);}el.textContent=Math.floor(c).toLocaleString();},18);cO.unobserve(el);});},{threshold:.4});
+document.querySelectorAll('.sn-num[data-target]').forEach(n=>cO.observe(n));
+function splitW(){document.querySelectorAll('.sec-title,.sec-serif').forEach(el=>{if(el.dataset.split)return;el.dataset.split='1';el.innerHTML=el.innerHTML.split(/(\s+)/).map(w=>{if(w.trim()===''||w.startsWith('<'))return w;return`<span style="display:inline-block;overflow:hidden;vertical-align:bottom;"><span class="wi" style="display:inline-block;transform:translateY(100%);opacity:0;transition:transform .7s cubic-bezier(.23,1,.32,1),opacity .6s ease;">${w}</span></span>`;}).join('');});}
+const wO=new IntersectionObserver(e=>{e.forEach(x=>{if(!x.isIntersecting)return;x.target.querySelectorAll('.wi').forEach((w,i)=>setTimeout(()=>{w.style.transform='translateY(0)';w.style.opacity='1';},i*55));});},{threshold:.2});
+setTimeout(()=>{splitW();document.querySelectorAll('.sec-title,.sec-serif').forEach(el=>wO.observe(el));},100);
+const pI=document.getElementById('parallaxImg');
+function dP(){if(!pI)return;const r=pI.parentElement.getBoundingClientRect();pI.style.transform=`translateY(${(r.top/(window.innerHeight+r.height))*70}px)`;}
+window.addEventListener('scroll',dP,{passive:true});
+if(window.innerWidth>768){document.querySelectorAll('.dc,.pkg-card,.reg-card').forEach(card=>{card.addEventListener('mousemove',e=>{const r=card.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform=`perspective(600px) rotateY(${x*5}deg) rotateX(${-y*5}deg) translateY(-3px)`;});card.addEventListener('mouseleave',()=>{card.style.transform='';});});}
+let si=0;const tot=5;
+function updT(){const w=window.innerWidth<=500?300:window.innerWidth<=800?340:380;document.getElementById('track').style.transform=`translateX(-${si*(w+1)}px)`;document.querySelectorAll('.tcard').forEach((c,i)=>c.classList.toggle('act',i===si));document.querySelectorAll('.tdot').forEach((d,i)=>d.classList.toggle('act',i===si));}
+function slide(d){si=(si+d+tot)%tot;updT();}function goTo(i){si=i;updT();}
+setInterval(()=>slide(1),5500);
+let tx=0;const twr=document.querySelector('.testi-track-wrap');
+twr.addEventListener('touchstart',e=>tx=e.changedTouches[0].screenX,{passive:true});
+twr.addEventListener('touchend',e=>{if(Math.abs(e.changedTouches[0].screenX-tx)>40)slide(e.changedTouches[0].screenX-tx<0?1:-1);},{passive:true});
+document.getElementById('nlBtn').addEventListener('click',()=>{const i=document.getElementById('nlEmail'),b=document.getElementById('nlBtn');if(i.value&&i.value.includes('@')){b.textContent='✓ Subscribed!';b.style.background='var(--moss)';i.value='';setTimeout(()=>{b.textContent='Subscribe';b.style.background='';},3000);}});
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth'});closeMob();});});
+window.addEventListener('resize',updT);
+</script>
+</body>
+</html>
